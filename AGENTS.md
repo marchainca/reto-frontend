@@ -8,6 +8,15 @@
 
 No tocar `lib/guardar-nota.ts`.
 
+### Excepción / decisión de producto (trazabilidad)
+
+La regla de arriba («No tocar `lib/guardar-nota.ts`») se mantiene como punto de partida del reto. **Se aplicó una excepción intencional** del candidato:
+
+- **Autorización del entrevistador (literal):** «Te dejaré hacer la prueba como tú consideres mejores prácticas o como la resolverías en un entorno de tu día a día».
+- **Qué se cambió:** el mock en `lib/guardar-nota.ts` dejó de usar `.includes("falla")` (subcadena) y pasa a rechazar solo la **palabra completa** `falla` (regex con límites de palabra, case-insensitive).
+- **Por qué:** el copy de la UI dice «incluye la palabra **falla**». En día a día / mejores prácticas, «palabra» no equivale a subcadena: no deben rechazarse derivados como `fallas`, `fallado` o `fallatela`. Sí deben rechazarse variantes de capitalización (`Falla`, `FALLA`) y la palabra con signos alrededor (`falla.`, `falla,`, `¡falla!`).
+- **Alcance del bug de UI:** sin cambio. Sigue vigente el arreglo de `alEnviar` (alert + no mostrar «Guardado» cuando el servidor rechaza). Este cambio solo alinea el contrato del mock con el copy.
+
 ---
 
 ## Qué implementar
@@ -110,7 +119,7 @@ En el cuerpo del PR debe quedar claro que se usó este `AGENTS.md` (pegar resume
 ## Qué no hacer
 
 - No inventar modal React, toast ni librerías nuevas de UI.
-- No tocar `lib/guardar-nota.ts`.
+- No tocar `lib/guardar-nota.ts` (salvo la excepción documentada en «Excepción / decisión de producto»).
 - No crear el PR sin aprobación de los tres textos.
 - No cambiar la configuración global de git.
 - No ampliar el alcance más allá del bug, la prueba y la entrega pedida.
