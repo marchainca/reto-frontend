@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { FormularioNota } from "@/components/formulario-nota";
 
@@ -14,5 +14,19 @@ describe("FormularioNota", () => {
     expect(await screen.findByText("Guardado")).toBeInTheDocument();
   });
 
-  // Aquí va la prueba que demuestra tu arreglo.
+  it("avisa el fallo y no muestra Guardado cuando el servidor rechaza la nota", async () => {
+    const alerta = vi.spyOn(window, "alert").mockImplementation(() => {});
+    const usuario = userEvent.setup();
+    render(<FormularioNota />);
+
+    await usuario.type(screen.getByLabelText("Tu nota"), "Esta nota falla");
+    await usuario.click(screen.getByRole("button", { name: "Guardar" }));
+
+    await waitFor(() => {
+      expect(alerta).toHaveBeenCalled();
+    });
+    expect(screen.queryByText("Guardado")).not.toBeInTheDocument();
+
+    alerta.mockRestore();
+  });
 });

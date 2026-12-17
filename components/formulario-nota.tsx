@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { guardarNota } from "@/lib/guardar-nota";
 
-type Estado = "vacio" | "guardando" | "guardado";
+type Estado = "vacio" | "guardando" | "guardado" | "error";
 
 export function FormularioNota() {
   const [texto, setTexto] = useState("");
@@ -15,11 +15,12 @@ export function FormularioNota() {
 
     try {
       await guardarNota(texto);
+      setEstado("guardado");
     } catch {
-      // TODO
+      setEstado("error");
+      window.alert("No se pudo guardar la nota. El servidor la rechazó.");
+      setEstado("vacio");
     }
-
-    setEstado("guardado");
   }
 
   return (
